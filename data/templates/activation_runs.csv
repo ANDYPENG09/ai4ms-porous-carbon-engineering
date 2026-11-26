@@ -1,0 +1,1 @@
+support_sample_id,parent_support_sample_id,support_batch_id,activation_run_id,series_id,treatment_role,reactor_id,temperature_c,hold_time_min,ramp_rate_c_min,co2_flow_sccm,co2_mole_fraction,dry_input_mass_g,dry_output_mass_g,burnoff_pct,source_ref,qc_status

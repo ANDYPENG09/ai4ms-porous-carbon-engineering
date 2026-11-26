@@ -1,2 +1,32 @@
-# ai4ms-porous-carbon-engineering
-Reproducible BET analysis and data lineage for CO₂-etched carbon supports, catalyst particle TEM, and electrochemical performance.
+# Porous Carbon Engineering · AI4M/S
+
+[![Python tests](https://github.com/ANDYPENG09/ai4ms-porous-carbon-engineering/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ANDYPENG09/ai4ms-porous-carbon-engineering/actions/workflows/ci.yml)
+
+How do changes in carbon-support pore structure affect catalyst particle size and the electrochemical performance of the resulting catalyst?
+
+This materials-informatics project starts with a reproducible nitrogen adsorption workflow. The Python prototype recalculates BET area, flags consistency failures and records liquid-equivalent uptake at an exact measured pressure. The experimental case study will link each carbon support to the catalyst batches made from it and the tests performed on those batches.
+
+| Workstream | Current scope | Entry point |
+| --- | --- | --- |
+| CO₂ etching and pore development | BET recalculation and initial QC are implemented. The CO₂ series, PSD features and yield data are pending. | [CO₂ etching](docs/co2-activation.md) · [BET method](docs/bet-method.md) |
+| Catalyst particle TEM | Input fields for calibrated images, particle counts and size distributions are defined. Images and results are pending. | [TEM](docs/tem.md) |
+| Electrochemical performance | RDE records and normalization metadata are defined. Performance data are pending. | [Electrochemistry](docs/electrochemistry.md) |
+
+The data model links `support_sample_id` → `catalyst_sample_id` → `electrode_id`. Each adsorption run, TEM field and electrochemical run has a measurement ID for provenance and repeatability. Matched controls and independent batches will be needed to evaluate the process–structure–performance hypothesis. [Data lineage and comparison plan](docs/data-lineage.md)
+
+## Run the synthetic example
+
+Python 3.10 or newer. The BET prototype uses the standard library.
+
+```bash
+python bet_analysis.py examples/synthetic_isotherm.csv
+python -m unittest discover -v
+```
+
+The generated isotherm has a monolayer capacity of 100 cm³(STP)/g and a BET constant of 100. The expected area is 435.35 m²/g under the implemented conversion. [Synthetic CSV](examples/synthetic_isotherm.csv)
+
+## Data and related work
+
+The repository contains source code, header-only [data templates](data/templates) and synthetic examples. Experimental measurements, derived experimental results, images and source identifiers are held outside the repository. Use a local directory under `data/` for private work.
+
+The initial BET implementation comes from the earlier characterization prototype. Bayesian optimization and its electrocatalyst case studies live in the separate BO repository. [BET source snapshot](https://github.com/ANDYPENG09/bayesian-optimization-electrocatalyst/tree/7efe6cba4e482902c85d579c223d4c497a3deea9/research_tools/bet) · [Bayesian Optimization for Electrocatalyst R&D](https://github.com/ANDYPENG09/bayesian-optimization-electrocatalyst)

@@ -1,0 +1,1 @@
+tem_measurement_id,catalyst_sample_id,imaging_session_id,image_id,field_id,scale_nm_per_px,scale_source,segmentation_version,particle_count,ecd_median_nm,ecd_p10_nm,ecd_p90_nm,source_ref,qc_status
