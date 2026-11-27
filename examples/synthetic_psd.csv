@@ -1,0 +1,4 @@
+measurement_id,model,branch,geometry,coordinate_kind,pore_nm,cumulative_cm3_g,differential_basis,differential,source_file,source_page
+synthetic-p1,NLDFT,adsorption,slit,width,1,0.1,dVdD,0.2,synthetic,
+synthetic-p1,NLDFT,adsorption,slit,width,3,0.5,dVdD,0.2,synthetic,
+synthetic-p1,NLDFT,adsorption,slit,width,5,0.9,dVdD,0.2,synthetic,

@@ -8,7 +8,9 @@ This materials-informatics project starts with a reproducible nitrogen adsorptio
 
 | Workstream | Current scope | Entry point |
 | --- | --- | --- |
-| CO₂ etching and pore development | BET recalculation and initial QC are implemented. The CO₂ series, PSD features and yield data are pending. | [CO₂ etching](docs/co2-activation.md) · [BET method](docs/bet-method.md) |
+| CO₂ etching and pore development | BET recalculation and initial QC are implemented. Standardized PSD feature extraction and measurement QC are implemented as prototypes; verified process parameters, yield and linked pore–activity data remain pending. | [CO₂ etching](docs/co2-activation.md) · [BET method](docs/bet-method.md) |
+| Nitrogen surface chemistry | Optional RDKit descriptor engine and precursor/elemental-analysis schemas; experimental linkage and predictive validation pending. | [Research cases](docs/research-cases.md) |
+| Scientific data QC | Conservative identity gate, matched-step scaling diagnostics and activity unit checks. | [Research cases](docs/research-cases.md) |
 | Catalyst particle TEM | Input fields for calibrated images, particle counts and size distributions are defined. Images and results are pending. | [TEM](docs/tem.md) |
 | Electrochemical performance | RDE records and normalization metadata are defined. Performance data are pending. | [Electrochemistry](docs/electrochemistry.md) |
 
@@ -20,10 +22,29 @@ Python 3.10 or newer. The BET prototype uses the standard library.
 
 ```bash
 python bet_analysis.py examples/synthetic_isotherm.csv
+python psd_analysis.py examples/synthetic_psd.csv
 python -m unittest discover -v
 ```
 
 The generated isotherm has a monolayer capacity of 100 cm³(STP)/g and a BET constant of 100. The expected area is 435.35 m²/g under the implemented conversion. [Synthetic CSV](examples/synthetic_isotherm.csv)
+
+## Research modules
+
+| Module | Function |
+| --- | --- |
+| [BET](bet_analysis.py) | Fixed-window BET fit and preliminary physical diagnostics |
+| [PSD](psd_analysis.py) | Cumulative endpoints, differential integral and measured threshold brackets |
+| [Data QC](quality_control.py) | Evidence-based mapping gate, scale/offset diagnostics and MA/SA unit check |
+| [Molecular descriptors](molecular_descriptors.py) | Optional RDKit descriptors from curated precursor SMILES |
+
+Optional descriptor demo (install RDKit separately in an isolated Python environment):
+
+```bash
+python -m pip install rdkit
+python molecular_descriptors.py examples/synthetic_precursors.csv
+```
+
+[Three research cases and scientific limitations](docs/research-cases.md). The new code is prototype-level and is not a validated instrument parser or a trained predictive model. Candidate sample mappings are excluded from supervised training until independently confirmed.
 
 ## Data and related work
 
