@@ -1,6 +1,12 @@
 # First-principles extension: carbon surface chemistry and Pt anchoring
 
-Status: research plan and energy-bookkeeping prototype; **no DFT calculations or experimental validation claimed**.
+Status: literature-informed mechanistic research, XPS descriptor planning and energy-bookkeeping prototype; **no independent DFT calculations or quantitative Pt–support binding energy measurements claimed**.
+
+## Mechanism-driven research and XPS evidence
+
+The research approach connects literature-informed physicochemical hypotheses, polymerization-derived carbon precursors, surface chemistry, controlled synthesis and experimental characterization. High-resolution N 1s XPS peak deconvolution can identify plausible nitrogen chemical states (pyridinic, graphitic, pyrrolic or oxidized N, depending on the spectrum and fit). Report baseline, calibration, peak shape, FWHM, integrated area, fractions, uncertainty and alternative assignments. XPS core-level binding energy is not Pt–support binding energy and cannot quantify surface charge or Pt anchoring energy directly. Experimental spectra and fit results are private and not included. Published electronic-structure calculations are literature-derived mechanistic priors, not measured sample labels; independent DFT is optional future work, not a completion requirement.
+
+
 
 ## Scientific questions
 
@@ -8,7 +14,7 @@ Status: research plan and energy-bookkeeping prototype; **no DFT calculations or
 2. How do precursor adsorption (aqueous, pH-dependent), metal nucleation and reduced-metal anchoring differ?
 3. Can site-specific computed descriptors complement verified BET/PSD, elemental analysis, TEM and electrochemical descriptors?
 
-## Minimal calculation matrix
+## Optional future calculation matrix
 
 Start with periodic pristine graphene, substitutional graphitic N, a carbon vacancy, and a chemically explicit pyridinic-N vacancy model. Compare multiple initial Pt adsorption geometries, relax structures and record the lowest converged geometry per model. Extend to O/S configurations and Pt clusters only after validating the baseline. Model choices are hypotheses, not a representation of a measured disordered carbon support.
 
@@ -27,7 +33,7 @@ SEA: surface protonation/deprotonation, PZC and aqueous precursor speciation con
 
 Register structure_id, site_id, calculation_id, model composition, Pt count, reference states, method_id, convergence and raw-output hash. Keep descriptors as theoretical records; only join to support_sample_id after site identity and composition have independent evidence. Many models may map to one heterogeneous experimental material; use uncertainty-aware aggregation rather than assuming an exact match. Hold out independent synthesis batches to test value added over experimental-only models. Never train on synthetic examples or treat predicted energy as a measured label.
 
-Workflow: structure models -> converged DFT -> curated descriptors -> verified experiment linkage -> feature ablation / BO -> experimental validation. Related polymerization-derived supports: RDKit precursor descriptors characterize molecular inputs, not the final carbonized surface; do not assume a molecular descriptor is an electronic structure result.
+Primary workflow: literature provenance and model-specific DFT priors + experimentally characterized support descriptors -> verified experiment linkage -> feature ablation / BO -> experimental validation. Optional independent DFT follows only if resources and representative models permit. Record publication DOI, model composition/site, computational method, reference state, value/unit and limitations; never assign a literature binding energy directly to a real support sample. Related polymerization-derived supports: RDKit precursor descriptors characterize molecular inputs, not the final carbonized surface; do not assume a molecular descriptor is an electronic structure result.
 
 ## Acceptance gates
 
