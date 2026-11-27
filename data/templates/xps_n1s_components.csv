@@ -1,0 +1,1 @@
+measurement_id,support_sample_id,component_id,chemical_state_assignment,binding_energy_ev,fwhm_ev,background_method,peak_shape,energy_calibration,integrated_area,area_fraction,assignment_uncertainty,fit_quality_metric,source_file_sha256,review_status
