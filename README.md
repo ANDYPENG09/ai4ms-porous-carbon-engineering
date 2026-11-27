@@ -9,8 +9,8 @@ This materials-informatics project starts with a reproducible nitrogen adsorptio
 | Workstream | Current scope | Entry point |
 | --- | --- | --- |
 | CO₂ etching and pore development | BET recalculation and initial QC are implemented. Standardized PSD feature extraction and measurement QC are implemented as prototypes; verified process parameters, yield and linked pore–activity data remain pending. | [CO₂ etching](docs/co2-activation.md) · [BET method](docs/bet-method.md) |
-| Nitrogen surface chemistry | Optional RDKit descriptor engine and precursor/elemental-analysis schemas; experimental linkage and predictive validation pending. | [Research cases](docs/research-cases.md) |
-| First-principles surface chemistry | Planned DFT site models and descriptor schema; binding-energy bookkeeping prototype implemented. No quantum calculations yet. | [First-principles extension](docs/first-principles.md) |
+| Nitrogen surface chemistry | RDKit precursor descriptors; XPS N 1s chemical-state descriptor schema (not an automated fitting engine); experimental linkage pending. | [Research cases](docs/research-cases.md) · [XPS evidence and theory](docs/first-principles.md) |
+| Literature-informed surface chemistry | Published DFT as mechanistic prior; optional future independent DFT; binding-energy bookkeeping prototype only. No quantum calculations yet. | [First-principles extension](docs/first-principles.md) |
 | Scientific data QC | Conservative identity gate, matched-step scaling diagnostics and activity unit checks. | [Research cases](docs/research-cases.md) |
 | Catalyst particle TEM | Input fields for calibrated images, particle counts and size distributions are defined. Images and results are pending. | [TEM](docs/tem.md) |
 | Electrochemical performance | RDE records and normalization metadata are defined. Performance data are pending. | [Electrochemistry](docs/electrochemistry.md) |
@@ -48,9 +48,13 @@ python molecular_descriptors.py examples/synthetic_precursors.csv
 
 [Three research cases and scientific limitations](docs/research-cases.md). The new code is prototype-level and is not a validated instrument parser or a trained predictive model. Candidate sample mappings are excluded from supervised training until independently confirmed.
 
+## Mechanism-driven research and XPS evidence
+
+The research approach connects literature-informed physicochemical hypotheses, polymerization-derived carbon precursors, surface chemistry, controlled synthesis and experimental characterization. High-resolution N 1s XPS peak deconvolution can identify plausible nitrogen chemical states (pyridinic, graphitic, pyrrolic or oxidized N, depending on the spectrum and fit). Report baseline, calibration, peak shape, FWHM, integrated area, fractions, uncertainty and alternative assignments. XPS core-level binding energy is not Pt–support binding energy and cannot quantify surface charge or Pt anchoring energy directly. Experimental spectra and fit results are private and not included. Published electronic-structure calculations are literature-derived mechanistic priors, not measured sample labels; independent DFT is optional future work, not a completion requirement.
+
 ## Physics-informed extension
 
-The project connects polymerization-derived carbon precursor chemistry, surface modification, Pt anchoring, pore structure and electrochemical performance. A planned electronic-structure workflow will compare pristine and doped/defective carbon models using consistent DFT settings. The first-principles branch records theoretical descriptors separately from measured values; integration into BO requires verified sample mapping and held-out validation. [Calculation matrix, scientific limitations and acceptance gates](docs/first-principles.md).
+The project connects polymerization-derived carbon precursor chemistry, surface modification, Pt anchoring, pore structure and electrochemical performance. The primary workflow combines experimental descriptors with traceable literature-derived theoretical insights; independent electronic-structure calculations are optional future work when representative structures and validation resources are available. The first-principles branch records theoretical descriptors separately from measured values; integration into BO requires verified sample mapping and held-out validation. [Calculation matrix, scientific limitations and acceptance gates](docs/first-principles.md).
 
 ```bash
 python first_principles.py  # synthetic arithmetic only
