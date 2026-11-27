@@ -10,6 +10,7 @@ This materials-informatics project starts with a reproducible nitrogen adsorptio
 | --- | --- | --- |
 | CO₂ etching and pore development | BET recalculation and initial QC are implemented. Standardized PSD feature extraction and measurement QC are implemented as prototypes; verified process parameters, yield and linked pore–activity data remain pending. | [CO₂ etching](docs/co2-activation.md) · [BET method](docs/bet-method.md) |
 | Nitrogen surface chemistry | Optional RDKit descriptor engine and precursor/elemental-analysis schemas; experimental linkage and predictive validation pending. | [Research cases](docs/research-cases.md) |
+| First-principles surface chemistry | Planned DFT site models and descriptor schema; binding-energy bookkeeping prototype implemented. No quantum calculations yet. | [First-principles extension](docs/first-principles.md) |
 | Scientific data QC | Conservative identity gate, matched-step scaling diagnostics and activity unit checks. | [Research cases](docs/research-cases.md) |
 | Catalyst particle TEM | Input fields for calibrated images, particle counts and size distributions are defined. Images and results are pending. | [TEM](docs/tem.md) |
 | Electrochemical performance | RDE records and normalization metadata are defined. Performance data are pending. | [Electrochemistry](docs/electrochemistry.md) |
@@ -32,6 +33,7 @@ The generated isotherm has a monolayer capacity of 100 cm³(STP)/g and a BET con
 
 | Module | Function |
 | --- | --- |
+| [First-principles bookkeeping](first_principles.py) | Binding energy per Pt cluster and atom from independently verified total energies; not a DFT solver |
 | [BET](bet_analysis.py) | Fixed-window BET fit and preliminary physical diagnostics |
 | [PSD](psd_analysis.py) | Cumulative endpoints, differential integral and measured threshold brackets |
 | [Data QC](quality_control.py) | Evidence-based mapping gate, scale/offset diagnostics and MA/SA unit check |
@@ -45,6 +47,15 @@ python molecular_descriptors.py examples/synthetic_precursors.csv
 ```
 
 [Three research cases and scientific limitations](docs/research-cases.md). The new code is prototype-level and is not a validated instrument parser or a trained predictive model. Candidate sample mappings are excluded from supervised training until independently confirmed.
+
+## Physics-informed extension
+
+The project connects polymerization-derived carbon precursor chemistry, surface modification, Pt anchoring, pore structure and electrochemical performance. A planned electronic-structure workflow will compare pristine and doped/defective carbon models using consistent DFT settings. The first-principles branch records theoretical descriptors separately from measured values; integration into BO requires verified sample mapping and held-out validation. [Calculation matrix, scientific limitations and acceptance gates](docs/first-principles.md).
+
+```bash
+python first_principles.py  # synthetic arithmetic only
+python -m unittest test_first_principles -v
+```
 
 ## Data and related work
 
