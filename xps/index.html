@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>N 1s 表面氮分析 | AI4S / AI4M</title>
+<style>
+:root{color-scheme:light;--ink:#172b31;--muted:#486067;--line:#ccdcd8;--paper:#f3f7f5;--panel:#fff;--teal:#126e61;--faint:#e6f4ee;--amber:#854a1c;--warning:#fff1df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+button,input{font:inherit}
+header{border-bottom:1px solid var(--line);background:#fff}
+.top,main{width:min(1160px,calc(100% - 48px));margin:auto}
+.top{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:740;letter-spacing:.01em}
+.brand span{color:var(--teal);padding-right:.38rem}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff;padding:7px 12px;font-weight:640}
+button:hover{background:var(--faint);border-color:#83a99c}
+button:focus-visible{outline:3px solid #0a7969;outline-offset:3px}
+button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+button.primary:hover{background:#0b574e}
+main{padding:32px 0 34px}
+.hero{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.eyeline{display:flex;align-items:center;gap:9px;color:var(--teal);font-size:13px;font-weight:680}
+.source{border:1px solid #a6c9b9;border-radius:5px;padding:1px 7px;background:var(--faint)}
+h1{margin:7px 0 5px;font-size:clamp(30px,5vw,46px);line-height:1.2;letter-spacing:-.045em}
+h2{margin:0 0 2px;font-size:18px;line-height:1.4}
+p{margin:0}
+.muted{color:var(--muted);font-size:13px}
+.notice{margin-top:9px;color:var(--amber);font-size:13px}
+.samples{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:17px 0}
+.samples button[aria-pressed=true]{background:var(--faint);color:#105e53;border-color:#80aa9a}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:17px}
+.panel-head{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:10px}
+canvas{display:block;width:100%;height:330px}
+.legend{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;margin-top:5px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
+.dot{border-radius:50%}
+.bars{display:grid;gap:7px;margin:12px 0 4px}
+.bar-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 53px;gap:2px 9px;text-align:left;align-items:center;padding:5px 8px;font-weight:500}
+.bar-row[aria-pressed=true]{border-color:#8cb4a8;background:#edf7f1}
+.bar-row span:first-child{overflow-wrap:anywhere}
+.bar-row strong{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.bar-track{grid-column:1 / -1;height:5px;border-radius:3px;background:#e7efeb;overflow:hidden}
+.bar-fill{background:#609f8d;height:100%;display:block;border-radius:3px}
+.bar-row[aria-pressed=true] .bar-fill{background:var(--teal)}
+.composition{display:flex;height:13px;overflow:hidden;border-radius:5px;background:var(--paper);margin:12px 0 8px}
+table{width:100%;border-collapse:collapse;margin-top:5px;text-align:left;font-size:13px}
+th,td{padding:5px 4px;border-bottom:1px solid #e5eeea;vertical-align:middle}
+th{color:var(--muted);font-weight:550}
+td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:first-child .swatch{margin-right:5px;vertical-align:-1px}
+.note{padding:7px 9px;margin-top:9px;border-radius:6px;background:var(--warning);color:var(--amber);font-size:12px}
+footer{margin-top:16px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.top,main{width:calc(100% - 24px)}.top{padding:9px 0}.layout{grid-template-columns:1fr}.panel{padding:12px}.stack{grid-template-columns:1fr}canvas{height:300px}}
+@media(max-width:450px){.top{align-items:flex-start;flex-direction:column}.sample-meta{overflow-wrap:anywhere}main{padding-top:20px}h1{font-size:30px}.samples button{font-size:12px}.panel-head .muted{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="brand"><span>AI4S / AI4M</span> 材料智能研发工作台</div>
+<div class="actions"><button type="button" id="reset">合成示例</button><button type="button" class="primary" id="load">打开 XPS 复核包</button><input type="file" id="file" accept=".zip,application/zip" hidden></div>
+</div></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div class="eyeline">多孔碳表面工程 <span class="source" id="source"></span></div>
+<h1 id="title">N 1s 分峰与表面氮</h1>
+<p>比较各样品的表面总氮、候选氮物种的面积占比和 N 1s 拟合谱。</p>
+<p class="notice" id="import-status" role="status"></p>
+</section>
+<nav class="samples" id="sample-list" aria-label="样品选择"></nav>
+<div class="layout">
+<section class="panel" aria-labelledby="spectrum-heading">
+<div class="panel-head">
+<div><h2 id="spectrum-heading">N 1s 分峰</h2><p id="sample-meta" class="muted sample-meta"></p></div>
+<button type="button" id="residual" aria-pressed="true">残差</button>
+</div>
+<canvas id="spectrum" role="img" aria-label="N 1s 实测谱、总拟合和各分峰"></canvas>
+<div id="legend" class="legend"></div>
+</section>
+<div class="stack">
+<section class="panel" aria-labelledby="nitrogen-heading">
+<h2 id="nitrogen-heading">表面总氮</h2><p class="muted">XPS 元素定量 · at.%</p>
+<div id="nitrogen-bars" class="bars"></div>
+<p class="muted" id="comparison"></p>
+</section>
+<section class="panel" aria-labelledby="composition-heading">
+<h2 id="composition-heading">候选氮物种占比</h2><p class="muted">相对于所选样品的名义 N 1s 分峰总面积</p>
+<div id="composition" class="composition" aria-hidden="true"></div>
+<table aria-label="候选氮物种拟合参数"><thead><tr><th>候选归属</th><th>峰位 / eV</th><th>面积 / %</th></tr></thead><tbody id="peaks"></tbody></table>
+<p class="muted" id="fit-note"></p>
+</section>
+</div>
+</div>
+<footer>导入和绘图在浏览器内离线完成。峰形、背景和能量参考以复核包中的原分析为准。</footer>
+</main>
+<script>
+"use strict";
+const privateData = null;
+const states = {
+  PN: ["吡啶型氮", "#2468ab"], PY: ["吡咯型 / 缺陷氮", "#9760a7"],
+  G: ["石墨型氮", "#aa5117"], OX: ["氧化氮", "#a03d56"]
+};
+const codes = Object.keys(states);
+
+function demo() {
+  const profiles = [
+    ["D0 · 对照", .6, [["G",401.6,2.2,100]]],
+    ["N-A · 改性", 3.4, [["PN",398.4,1.45,42],["G",401.4,1.85,58]]],
+    ["N-B · 改性", 4.2, [["PN",398.5,1.4,51],["PY",400,1.1,20],["G",401.5,1.3,29]]],
+    ["N-C · 改性", 2.8, [["PN",398.4,1.3,32],["G",401.4,1.55,51],["OX",403,1.35,17]]]
+  ];
+  const samples = profiles.map(([name,n,shape],i)=>{
+    const peaks = shape.map(([code,center,width,share])=>({code,center,width,share,bound:false}));
+    const points = Array.from({length:181},(_,j)=>{
+      const e=392+j/10, bg=1700+2*(e-400);
+      const c=Object.fromEntries(peaks.map(p=>[
+        p.code,18*n*p.share/p.width*Math.exp(-4*Math.log(2)*((e-p.center)/p.width)**2)
+      ]));
+      const fit=bg+Object.values(c).reduce((sum,value)=>sum+value,0);
+      const raw=fit+27*Math.sin(j*1.8+i)+14*Math.cos(j*.47+2*i);
+      return {e,raw,bg,fit,res:raw-fit,c,inFit:true};
+    });
+    return {id:String(i),name,n,peaks,points,acid:"",support:"",counts:i===3?[2,3]:[peaks.length]};
+  });
+  return {label:"合成示例",samples,acidPair:null,initial:1};
+}
+
+function parseCSV(text) {
+  const rows=[];
+  let row=[],cell="",quoted=false;
+  text=text.replace(/^\uFEFF/,"");
+  for (let i=0;i<text.length;i++) {
+    const ch=text[i];
+    if (ch==='"') {
+      if (quoted && text[i+1]==='"') {cell+='"';i++;}
+      else quoted=!quoted;
+    } else if (!quoted && ch===",") {row.push(cell);cell="";}
+    else if (!quoted && (ch==="\n" || ch==="\r")) {
+      if (ch==="\r" && text[i+1]==="\n") i++;
+      if (row.length || cell) rows.push([...row,cell]);
+      row=[];cell="";
+    } else cell+=ch;
+  }
+  if (quoted) throw Error("CSV 中有未闭合的引号。");
+  if (row.length || cell) rows.push([...row,cell]);
+  const header=rows.shift()??[];
+  if (!header.length || rows.some(r=>r.length!==header.length)) throw Error("CSV 列数不一致。");
+  return rows.map(r=>Object.fromEntries(header.map((key,i)=>[key,r[i]])));
+}
+
+async function readZip(file,required) {
+  const archiveLimit=24*1024*1024;
+  if (file.size>archiveLimit) throw Error("复核包超过 24 MB。");
+  const a=new Uint8Array(await file.arrayBuffer());
+  const v=new DataView(a.buffer);
+  let end=a.length-22;
+  for (;end>=0 && end>=a.length-65557;end--) {
+    if (v.getUint32(end,true)===0x06054b50 && end+22+v.getUint16(end+20,true)===a.length) break;
+  }
+  if (end<0 || end<a.length-65557) throw Error("请选择标准 ZIP 复核包。");
+  if (v.getUint16(end+4,true) || v.getUint16(end+6,true)) throw Error("当前支持单卷 ZIP。");
+  const decoder=new TextDecoder();
+  const result=new Map();
+  const count=v.getUint16(end+10,true);
+  if (count>256) throw Error("复核包条目过多。");
+  let offset=v.getUint32(end+16,true);
+  for (let i=0;i<count;i++) {
+    if (offset+46>end || v.getUint32(offset,true)!==0x02014b50) throw Error("ZIP 目录损坏。");
+    const mode=v.getUint16(offset+10,true), compressed=v.getUint32(offset+20,true), size=v.getUint32(offset+24,true);
+    const length=v.getUint16(offset+28,true), extra=v.getUint16(offset+30,true), comment=v.getUint16(offset+32,true);
+    const local=v.getUint32(offset+42,true);
+    if(offset+46+length+extra+comment>end) throw Error("ZIP 目录损坏。");
+    const name=decoder.decode(a.subarray(offset+46,offset+46+length)).split("/").at(-1);
+    offset+=46+length+extra+comment;
+    if (!required.includes(name)) continue;
+    if (result.has(name) || size>archiveLimit || local+30>end || v.getUint32(local,true)!==0x04034b50) throw Error("ZIP 数据文件出现重复或目录无效。");
+    const start=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true);
+    if(start+compressed>end || (mode!==0 && mode!==8)) throw Error("ZIP 压缩格式无法读取。");
+    let body=a.subarray(start,start+compressed);
+    if (mode===8) {
+      if (!window.DecompressionStream) throw Error("当前浏览器无法解压 ZIP，请使用新版 Chrome 或 Edge。");
+      const reader=new Blob([body]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+      body=new Uint8Array(size);
+      let length=0;
+      for (;;) {
+        const next=await reader.read();
+        if (next.done) break;
+        if (length+next.value.length>size) {await reader.cancel();throw Error("ZIP 解压长度与目录不符。");}
+        body.set(next.value,length);length+=next.value.length;
+      }
+      if (length!==size) throw Error("ZIP 解压不完整。");
+    }
+    if (body.length!==size) throw Error("ZIP 数据文件长度不符。");
+    result.set(name,parseCSV(decoder.decode(body)));
+  }
+  if (required.some(name=>!result.has(name))) throw Error("复核包缺少样品表、元素定量、分峰表、谱点表或模型检查表。");
+  return result;
+}
+
+function fromCSV(tables) {
+  const b = name => tables.get(name+".csv");
+  const num=(s)=>typeof s==="string" && s.trim()!=="" && Number.isFinite(Number(s)) ? Number(s) : null;
+  const yes=s=>s==="True" || s==="true";
+  const group=(rows,key)=>rows.reduce((out,row)=>{
+    (out[row[key]]??=[]).push(row);
+    return out;
+  },Object.create(null));
+  const q=group(b("element_quantification"),"sample"),p=group(b("nominal_components"),"sample");
+  const pt=group(b("N1s_point_data"),"sample"),check=group(b("sensitivity_models"),"sample");
+  const seen=new Set();
+  const samples=b("sample_metadata").map(r=>{
+    const id=r.original_sample_number;
+    if(!id || seen.has(id) || !r.sample_name || !pt[id] || !q[id] || !check[id]) throw Error("样品编号无法与谱点或定量表对应。");
+    seen.add(id);
+    const n=num(q[id].find(r=>r.element_region==="N1s")?.instrument_at_pct);
+    const peaks=(p[id]??[]).map(k=>({code:k.candidate_code,center:num(k.center_eV),width:num(k.FWHM_eV),share:num(k.N1s_area_pct),bound:yes(k.near_bound)}));
+    const points=pt[id].map(s=>({e:num(s.binding_energy_calibrated_eV),raw:num(s.measured_cps),
+      inFit:yes(s.in_fit),bg:num(s.effective_background_cps),fit:num(s.fit_cps),res:num(s.residual_cps),
+      c:Object.fromEntries(codes.map(code=>[code,num(s[code+"_net_cps"])]))
+    })).sort((a,b)=>a.e-b.e);
+    const counts=[...new Set(check[id].filter(s=>yes(s.selected_peak_count)).map(s=>num(s.num_peaks)))].sort((a,b)=>a-b);
+    if (n===null || n<0 || n>100 || !counts.length || counts.includes(null) || points.length<3 || !points.some(u=>u.inFit) ||
+      points.some((s,j)=>s.e===null||s.raw===null||(j>0&&s.e<=points[j-1].e)||
+        (s.inFit&&[s.bg,s.fit,s.res,...peaks.map(p=>s.c[p.code])].some(q=>q===null))) ||
+      peaks.some(p=>!codes.includes(p.code)||p.center===null||p.width===null||p.share===null||p.share<0) ||
+      (peaks.length&&Math.abs(peaks.reduce((a,p)=>a+p.share,0)-100)>.15)) throw Error("谱点、分峰参数或面积和无效。");
+    return {id,name:r.sample_name,n,peaks,points,counts,acid:r.acid_treatment,support:r.carbon_support};
+  });
+  if (!samples.length) throw Error("复核包没有样品。");
+  const acid=samples.find(s=>s.acid&&s.name.endsWith("-Acid"));
+  const base=acid&&samples.find(s=>s.name===acid.name.slice(0,-5)&&s.support===acid.support);
+  return {label:"实测 · 本地",samples,acidPair:base?[base.id,acid.id]:null,initial:0};
+}
+
+const $=id=>document.getElementById(id);
+let data=privateData??demo(), selected=data.initial, showResidual=true;
+const fmt=(n,d)=>n.toFixed(d);
+const make=(tag,value,cls)=>{
+  const el=document.createElement(tag);
+  if(value!==undefined) el.textContent=value;
+  if(cls) el.className=cls;
+  return el;
+};
+function mark(color,dot=false) {
+  const el=make("i",undefined,dot?"swatch dot":"swatch");
+  el.style.background=color;
+  el.setAttribute("aria-hidden","true");
+  return el;
+}
+function focusSample(i) {
+  selected=i;
+  render();
+  $("sample-list").children[i].focus();
+}
+function render() {
+  const sample=data.samples[selected];
+  $("source").textContent=data.label;
+  const setButtons=(root,bar)=>{
+    root.replaceChildren();
+    const max=Math.max(...data.samples.map(s=>s.n),.5);
+    data.samples.forEach((s,i)=>{
+      const btn=make("button",bar?undefined:s.name,bar?"bar-row":undefined);
+      btn.type="button";
+      btn.setAttribute("aria-pressed",String(i===selected));
+      if(bar){
+        btn.append(make("span",s.name),make("strong",fmt(s.n,2)));
+        const track=make("span",undefined,"bar-track"),fill=make("span",undefined,"bar-fill");
+        fill.style.width=(100*s.n/max)+"%";
+        track.append(fill);
+        btn.append(track);
+      }
+      btn.addEventListener("click",()=>focusSample(i));
+      root.append(btn);
+    });
+  };
+  setButtons($("sample-list"),false);
+  setButtons($("nitrogen-bars"),true);
+  $("comparison").textContent="";
+  if(data.acidPair) {
+    const [base,acid]=data.acidPair.map(id=>data.samples.find(s=>s.id===id));
+    $("comparison").textContent="同名 XC72 配方酸处理前后 · "+fmt(base.n,2)+" → "+fmt(acid.n,2)+" at.%";
+  }
+  if(data.label==="合成示例") $("comparison").textContent="D0 为合成对照，条形长度按本组最大值缩放。";
+  $("sample-meta").textContent=[sample.name,sample.support,sample.acid].filter(Boolean).join(" · ");
+  $("peaks").replaceChildren();
+  $("composition").replaceChildren();
+  $("legend").replaceChildren();
+  const entries=[["实测点","#536874",true],["总拟合","#087b68"],["拟合背景","#71817f"]];
+  for(const p of sample.peaks) {
+    const [label,color]=states[p.code];
+    entries.push([label,color]);
+    const segment=make("span");
+    segment.style.width=p.share+"%";
+    segment.style.background=color;
+    $("composition").append(segment);
+    const row=make("tr");
+    const key=make("td",label);
+    key.prepend(mark(color));
+    row.append(key,make("td",fmt(p.center,2)),make("td",fmt(p.share,1)));
+    $("peaks").append(row);
+  }
+  for(const [name,color,dot] of entries) {
+    const item=make("span");
+    item.append(mark(color,dot),document.createTextNode(name));
+    $("legend").append(item);
+  }
+  const note=$("fit-note");
+  if(!sample.peaks.length) note.textContent="当前数据包没有可报告的分峰组分。";
+  else if(sample.counts.length>1||sample.peaks.some(p=>p.bound)) {
+    const range=sample.counts.length>1?sample.counts[0]+"–"+sample.counts.at(-1):String(sample.counts[0]);
+    note.textContent="模型检查选出 "+range+" 个组分。表中为名义模型，比例随设定变化。";
+  } else note.textContent="模型检查支持 "+sample.peaks.length+" 个组分。物种归属依据结合能窗口。";
+  note.className=sample.counts.length>1||sample.peaks.some(p=>p.bound)?"note":"muted";
+  draw();
+}
+function draw() {
+  const canvas=$("spectrum"), s=data.samples[selected], all=s.points;
+  const fit=all.filter(p=>p.inFit);
+  const width=canvas.clientWidth, height=canvas.clientHeight;
+  if(!width||!height) return;
+  const scale=window.devicePixelRatio||1;
+  canvas.width=width*scale;
+  canvas.height=height*scale;
+  const ctx=canvas.getContext("2d");
+  ctx.scale(scale,scale);
+  const x0=60,x1=width-16,y0=12,xAxis=height-37,y1=showResidual?height-104:xAxis-10;
+  const minE=Math.min(fit[0].e-.35,fit[0].e),maxE=fit.at(-1).e+.35;
+  const visible=all.filter(p=>p.e>=minE&&p.e<=maxE);
+  const values=visible.map(p=>p.raw).concat(fit.flatMap(p=>[p.fit,p.bg]));
+  const lo=Math.min(...values),hi=Math.max(...values),padding=Math.max((hi-lo)*.08,1);
+  const ymin=lo-padding,ymax=hi+padding;
+  const x=e=>x1-(e-minE)*(x1-x0)/(maxE-minE);
+  const y=v=>y1-(v-ymin)*(y1-y0)/(ymax-ymin);
+  const rule=(a,b,c,d,color)=>{ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();};
+  const path=(points,get,ys,color,w,dash=[])=>{
+    ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.beginPath();
+    points.forEach((p,i)=>i?ctx.lineTo(x(p.e),ys(get(p))):ctx.moveTo(x(p.e),ys(get(p))));
+    ctx.stroke();ctx.setLineDash([]);
+  };
+  const label=(str,px,py,align="left")=>{ctx.textAlign=align;ctx.fillStyle="#425a60";ctx.fillText(str,px,py);};
+  const tick=(n)=>String(Math.round(n));
+  ctx.font="11px system-ui,sans-serif";
+  for(let i=0;i<=4;i++){
+    const value=ymin+(ymax-ymin)*i/4;
+    rule(x0,y(value),x1,y(value),"#e3eeea");
+    label(tick(value),x0-6,y(value)+4,"right");
+  }
+  ctx.save();ctx.translate(12,(y1+y0)/2);ctx.rotate(-Math.PI/2);label("强度 / counts/s",0,0,"center");ctx.restore();
+  rule(x0,y0,x0,y1,"#acbcb8");rule(x0,y1,x1,y1,"#acbcb8");
+  ctx.fillStyle="#596d78";
+  visible.forEach(p=>{ctx.beginPath();ctx.arc(x(p.e),y(p.raw),1.8,0,2*Math.PI);ctx.fill();});
+  path(fit,p=>p.bg,y,"#71817f",1,[4,4]);
+  for(const p of s.peaks) path(fit,v=>v.bg+v.c[p.code],y,states[p.code][1],1.5);
+  path(fit,p=>p.fit,y,"#087b68",2.15);
+  if(showResidual) {
+    const a=Math.max(...fit.map(p=>Math.abs(p.res)),1)*1.1;
+    const middle=(xAxis+y1+14)/2,r=v=>middle-v*(xAxis-y1-14)/(2*a);
+    rule(x0,r(0),x1,r(0),"#acbcb8");
+    label("残差",x0-6,r(0)+4,"right");
+    path(fit,p=>p.res,r,"#394f5a",1);
+  }
+  rule(x0,xAxis,x1,xAxis,"#acbcb8");
+  const step=(maxE-minE)>16?4:3;
+  for(let e=Math.ceil(minE/step)*step;e<=maxE;e+=step){
+    rule(x(e),xAxis,x(e),xAxis+3,"#acbcb8");
+    label(String(e),x(e),xAxis+15,"center");
+  }
+  label("结合能 / eV", (x0+x1)/2,height-4,"center");
+}
+
+const required=["sample_metadata.csv","element_quantification.csv","nominal_components.csv","N1s_point_data.csv","sensitivity_models.csv"];
+const reset=$("reset");
+reset.addEventListener("click",()=>{
+  if(privateData&&data.label==="合成示例"){
+    data=privateData;reset.textContent="合成示例";
+  }else{
+    data=demo();reset.textContent=privateData?"恢复实测数据":"合成示例";
+  }
+  selected=data.initial;
+  $("import-status").textContent="";
+  render();
+});
+$("load").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  $("load").disabled=true;
+  $("import-status").textContent="正在读取复核包…";
+  try{
+    data=fromCSV(await readZip(file,required));
+    selected=data.initial;
+    reset.textContent="合成示例";
+    $("import-status").textContent="已载入 "+data.samples.length+" 个样品。";
+    render();
+  }catch(error){
+    $("import-status").textContent="未能读取复核包。"+error.message;
+  }finally{
+    $("load").disabled=false;
+    e.target.value="";
+  }
+});
+$("residual").addEventListener("click",e=>{
+  showResidual=!showResidual;
+  e.currentTarget.setAttribute("aria-pressed",String(showResidual));
+  draw();
+});
+new ResizeObserver(draw).observe($("spectrum"));
+render();
+</script>
+</body>
+</html>
