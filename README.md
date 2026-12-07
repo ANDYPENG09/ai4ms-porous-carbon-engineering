@@ -6,6 +6,18 @@ How do changes in carbon-support pore structure affect catalyst particle size an
 
 This materials-informatics project starts with a reproducible nitrogen adsorption workflow. The Python prototype recalculates BET area, flags consistency failures and records liquid-equivalent uptake at an exact measured pressure. The experimental case study will link each carbon support to the catalyst batches made from it and the tests performed on those batches.
 
+## 60-second case: CO₂-etched carbon supports
+
+**Synthetic demonstration only.** This is a fuel-cell catalyst-support workflow, not sodium-ion hard-carbon validation.
+
+![Synthetic comparison: BET area and cumulative pore-volume curves for a control and CO₂-etched support](docs/assets/co2-etching-synthetic-comparison.svg)
+
+1. **Compare structure.** For the illustrative control and etched support, compare BET area and cumulative pore-volume curves on the same basis. Pore width is not catalyst particle size. Larger BET area alone does not establish better catalyst performance.
+2. **Trace the samples.** Keep `SYN-CTRL` and `SYN-ETCH` distinct. Link each support to its catalyst batch and electrode; retain adsorption method, branch and pore model with the measurement.
+3. **Decide what to test next.** Compare Pt particle size and dispersion by TEM at comparable Pt loading. Then validate transport and performance in an MEA under matched conditions. These are proposed tests; no TEM or MEA outcomes are shown here.
+
+The baseline values are drawn from the repository's [synthetic isotherm](examples/synthetic_isotherm.csv) and [synthetic PSD](examples/synthetic_psd.csv). The paired “etched” values are illustrative, not real outcomes. [Reproduce the baseline calculations](#run-the-synthetic-example).
+
 | Workstream | Current scope | Entry point |
 | --- | --- | --- |
 | CO₂ etching and pore development | BET recalculation and initial QC are implemented. Standardized PSD feature extraction and measurement QC are implemented as prototypes; verified process parameters, yield and linked pore–activity data remain pending. | [CO₂ etching](docs/co2-activation.md) · [BET method](docs/bet-method.md) |
