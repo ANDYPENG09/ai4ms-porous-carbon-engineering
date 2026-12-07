@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="418" viewBox="0 0 900 418" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic before and after comparison for fuel-cell carbon supports</title><desc id="desc">Synthetic BET increases from 435 to 522 square metres per gram. At 5 nanometres, cumulative pore volume is 0.90 and 1.10 cubic centimetres per gram for the two synthetic supports. No experimental data.</desc>
+<rect width="900" height="418" rx="18" fill="#f4f7fa"/><g font-family="Arial,sans-serif" fill="#132d43">
+<text x="32" y="43" font-size="25" font-weight="bold">CO₂ etching: compare structure before testing performance</text>
+<text x="32" y="69" font-size="15" fill="#415970">Synthetic example only · fuel-cell catalyst support · not sodium-ion hard carbon</text>
+<rect x="30" y="92" width="410" height="255" rx="12" fill="#ffffff"/><rect x="460" y="92" width="410" height="255" rx="12" fill="#ffffff"/>
+<text x="54" y="128" font-size="19" font-weight="bold">BET area (m²/g)</text><text x="484" y="128" font-size="19" font-weight="bold">Cumulative pore volume (cm³/g)</text>
+<text x="54" y="158" font-size="14">SYN-CTRL</text><text x="54" y="225" font-size="14">SYN-ETCH</text>
+<rect x="54" y="169" width="253.75" height="23" rx="4" fill="#526b85"/><rect x="54" y="236" width="304.5" height="23" rx="4" fill="#107e70"/>
+<text x="317" y="186" font-size="14">435</text><text x="368" y="253" font-size="14">522</text>
+<path d="M54 274H404" stroke="#758796"/><g font-size="12"><text x="51" y="294">0</text><text x="162" y="294">200</text><text x="278" y="294">400</text><text x="391" y="294">600</text></g>
+<g stroke="#d7e0e8"><path d="M518 149H824M518 186H824M518 223H824"/></g><path d="M518 149V260H824" fill="none" stroke="#758796"/>
+<g font-size="12"><text x="487" y="153">1.2</text><text x="487" y="190">0.8</text><text x="487" y="227">0.4</text><text x="498" y="264">0</text><text x="514" y="279">1</text><text x="665" y="279">3</text><text x="817" y="279">5</text><text x="636" y="302">Pore width (nm)</text></g>
+<g fill="none" stroke-width="3"><polyline points="518,250.75 671,213.75 824,176.75" stroke="#526b85"/><polyline points="518,250.75 671,204.5 824,158.25" stroke="#107e70" stroke-dasharray="7 4"/></g>
+<circle cx="824" cy="176.75" r="4" fill="#526b85"/><circle cx="824" cy="158.25" r="4" fill="#107e70"/>
+<path d="M518 321h23" stroke="#526b85" stroke-width="3"/><path d="M656 321h23" stroke="#107e70" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="547" y="325" font-size="13">SYN-CTRL</text><text x="685" y="325" font-size="13">SYN-ETCH</text>
+<text x="32" y="375" font-size="15" font-weight="bold">Next: match support → catalyst batch → electrode; check Pt dispersion and MEA performance.</text>
+<text x="32" y="397" font-size="13" fill="#415970">Example IDs and numbers are invented for the demo. No catalyst or electrode outcome is shown.</text>
+</g></svg>
