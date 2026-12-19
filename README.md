@@ -4,7 +4,9 @@
 
 How do changes in carbon-support pore structure affect catalyst particle size and the electrochemical performance of the resulting catalyst?
 
-This materials-informatics project starts with a reproducible nitrogen adsorption workflow. The Python prototype recalculates BET area, flags consistency failures and records liquid-equivalent uptake at an exact measured pressure. The experimental case study will link each carbon support to the catalyst batches made from it and the tests performed on those batches.
+**Focus: experimental materials R&D and AI-enabled research workflows.** This project provides the experimental data and analysis foundation: it makes BET surface area, pore-size distributions, and XPS results easier to reproduce and review, so researchers can decide what to test next.
+
+The Python prototype recalculates BET area, flags consistency failures, and records liquid-equivalent uptake at an exact measured pressure. The case study is designed to link each carbon support to its catalyst batches and follow-up tests. The current tools do not train or run AI models, perform DFT, or simulate molecules.
 
 ## 60-second case: CO₂-etched carbon supports
 
