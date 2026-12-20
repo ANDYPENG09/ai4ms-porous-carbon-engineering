@@ -8,6 +8,10 @@ How do changes in carbon-support pore structure affect catalyst particle size an
 
 The Python prototype recalculates BET area, flags consistency failures, and records liquid-equivalent uptake at an exact measured pressure. The case study is designed to link each carbon support to its catalyst batches and follow-up tests. The current tools do not train or run AI models, perform DFT, or simulate molecules.
 
+## Experimental methodology and literature
+
+[Read the methodology and evidence map](docs/methodology-and-evidence.md): CO₂ activation controls, BET and pore-size reporting, Pt dispersion, MEA transport, and the limits of N 1s interpretation. It distinguishes evidence from published experiments, hypotheses to test, and synthetic examples. No proprietary measurements are included.
+
 ## 60-second case: CO₂-etched carbon supports
 
 **Synthetic demonstration only.** This is a fuel-cell catalyst-support workflow, not sodium-ion hard-carbon validation.
