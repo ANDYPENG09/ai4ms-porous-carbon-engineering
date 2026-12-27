@@ -1,0 +1,11 @@
+sample_id,measurement_id,adsorptive,branch,source_line,p_rel,v_cm3_g_stp
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,46,8.9502E-03,4.6693
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,47,2.7454E-02,5.6561
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,48,6.8269E-02,6.7583
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,49,9.5578E-02,7.3306
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,50,0.1214,7.6631
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,51,0.1320,7.9898
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,52,0.1569,8.4193
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,53,0.1819,8.9287
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,54,0.2071,9.2964
+Zn_polymer,Zn_polymer-Portref,N2,adsorption,55,0.2567,10.028
