@@ -1,0 +1,7 @@
+source_doi,table_run,parent_char,product_code,evidence_type,temperature_c,hold_time_min,bet_m2_g,burnoff_pct
+10.3390/molecules26185641,2,C400-90,AC900-60,reported_experiment,900,60,666,39.2
+10.3390/molecules26185641,3,C400-90,AC950-60,reported_experiment,950,60,728,44.7
+10.3390/molecules26185641,5,C400-90,AC850-90,reported_experiment,850,90,621,36.5
+10.3390/molecules26185641,6,C400-90,AC900-90,reported_experiment,900,90,753,44.5
+10.3390/molecules26185641,9,C400-90,AC850-120,reported_experiment,850,120,654,35.7
+10.3390/molecules26185641,11,C400-90,AC950-120,reported_experiment,950,120,884,58.9

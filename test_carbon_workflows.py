@@ -63,6 +63,28 @@ class QCTests(unittest.TestCase):
     def test_units(self):
         self.assertAlmostEqual(specific_activity_mA_cm2(.2,50),.4)
 
+    def test_published_activation_grid_and_burnoff_basis(self):
+        directory = Path(__file__).parent / "examples" / "co2_activation"
+        points = {}
+        for filename, expected_runs in [("train.csv", {2, 3, 5, 6, 9, 11}),
+                                         ("held_out.csv", {1, 7, 10})]:
+            with (directory / filename).open(newline="", encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual({int(r["table_run"]) for r in rows}, expected_runs)
+            for row in rows:
+                self.assertEqual(row["source_doi"], "10.3390/molecules26185641")
+                self.assertEqual(row["evidence_type"], "reported_experiment")
+                self.assertEqual(row["parent_char"], "C400-90")
+                temp, minutes = int(row["temperature_c"]), int(row["hold_time_min"])
+                self.assertEqual(row["product_code"], f"AC{temp}-{minutes}")
+                self.assertNotIn((temp, minutes), points)
+                area, loss = float(row["bet_m2_g"]), float(row["burnoff_pct"])
+                self.assertTrue(area > 0 and 0 < loss < 100)
+                points[temp, minutes] = area, loss
+        self.assertEqual(set(points), {(t, m) for t in (850, 900, 950) for m in (60, 90, 120)})
+        self.assertEqual(points[900, 120], (907, 46.2))
+        self.assertEqual(points[950, 120], (884, 58.9))
+
     def test_published_pt_activity_normalization(self):
         source = Path(__file__).parent/"examples"/"meier_2014_orr.csv"
         with source.open(newline="", encoding="utf-8") as f:

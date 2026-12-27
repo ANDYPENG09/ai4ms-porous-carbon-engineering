@@ -27,6 +27,6 @@ flowchart TD
 3. Summarize each modality at its native level before joining. An unrestricted join between multiple TEM fields and electrode repeats can inflate the sample count. Preserve absent values, failed fits and unmatched samples so comparisons can be audited.
 4. Test whether support features track particle size, then whether particle metrics track ECSA or activity under matched conditions. Consider composition, wettability, conductivity and electrode preparation as potential competing explanations. If modeling becomes feasible, hold out entire parent-support families or batches and report uncertainty.
 
-The public CSVs are header-only placeholders. Stable sample IDs are join keys. Values, raw files, image metadata, shared protocols and the mapping to original laboratory identifiers belong in the local project data until distribution is authorized.
+The [lineage templates](../data/templates) contain headers only. The [bamboo activation runs](../examples/co2_activation/README.md) and [Pt/C electrode summaries](electrochemistry.md#published-orr-unit-check) come from independent studies. Neither dataset supplies a mapping between support and electrode. Use source DOI and table row to trace these examples, and retain laboratory mappings locally.
 
 [CO₂ etching](co2-activation.md) · [TEM](tem.md) · [Electrochemistry](electrochemistry.md)

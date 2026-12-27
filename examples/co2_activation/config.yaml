@@ -1,0 +1,10 @@
+# Table A1 subset, DOI 10.3390/molecules26185641, CC BY 4.0.
+# Retrospective exercise. The 50% limit is illustrative, not a published spec.
+variables:
+  - {name: temperature_c, type: cat, categories: [850, 900, 950]}
+  - {name: hold_time_min, type: cat, categories: [60, 90, 120]}
+objective:
+  metrics:
+    bet_m2_g: {direction: max, scale: 1}
+constraints:
+  - {name: burnoff_pct, direction: le, threshold: 50}

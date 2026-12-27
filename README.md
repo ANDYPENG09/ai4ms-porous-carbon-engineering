@@ -10,6 +10,8 @@ The Python prototype recalculates BET area, flags consistency failures, and reco
 
 ## Experimental methodology and literature
 
+**[CO₂ activation and material loss](examples/co2_activation/README.md)** · Compare nine published bamboo-char runs by hold time, temperature, BET area and burn-off. Run a constrained replay with the companion Bayesian planner, then check its choice against three withheld conditions. This is a separate lab-scale process study.
+
 [Read the methodology and evidence map](docs/methodology-and-evidence.md): CO₂ activation controls, BET and pore-size reporting, Pt dispersion, MEA transport, and the limits of N 1s interpretation. It distinguishes evidence from published experiments, hypotheses to test, and synthetic examples. No proprietary measurements are included.
 
 ## 60-second case: CO₂-etched carbon supports
@@ -87,6 +89,6 @@ python -m unittest test_first_principles -v
 
 ## Data and related work
 
-The repository contains source code, header-only [data templates](data/templates), synthetic examples and the two published ORR summaries above. Keep private experimental records, images and source identifiers outside version control. Use a local directory under `data/` for private work.
+The repository contains source code, header-only [data templates](data/templates), synthetic examples and independent published summaries of carbon activation and ORR measurements. Keep private experimental records, images and source identifiers outside version control. Use a local directory under `data/` for private work.
 
 The initial BET implementation comes from the earlier characterization prototype. Bayesian optimization and its electrocatalyst case studies live in the separate BO repository. [BET source snapshot](https://github.com/ANDYPENG09/bayesian-optimization-electrocatalyst/tree/7efe6cba4e482902c85d579c223d4c497a3deea9/research_tools/bet) · [Bayesian Optimization for Electrocatalyst R&D](https://github.com/ANDYPENG09/bayesian-optimization-electrocatalyst)

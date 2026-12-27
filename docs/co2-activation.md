@@ -1,6 +1,6 @@
 # CO₂ etching and carbon-support pore development
 
-**Experimental data pending.** Register the untreated parent material, any thermal controls and each independently activated support before comparing their adsorption records.
+**Matched catalyst-support data are pending.** For a separate example with measured burn-off and BET area, see the [bamboo-char process replay](../examples/co2_activation/README.md). Register the untreated parent material, any thermal controls and each independently activated support before comparing their adsorption records.
 
 | Record | Fields to capture |
 | --- | --- |
