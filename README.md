@@ -47,6 +47,10 @@ python -m unittest discover -v
 
 The generated isotherm has a monolayer capacity of 100 cm³(STP)/g and a BET constant of 100. The expected area is 435.35 m²/g under the implemented conversion. [Synthetic CSV](examples/synthetic_isotherm.csv)
 
+### Published ORR unit check
+
+Two [public Pt/C measurements](examples/meier_2014_orr.csv) from [Meier et al., Table 1](https://doi.org/10.3762/bjnano.5.5) exercise the conversion from mass activity and ECSA to specific activity. See [conditions, extraction and CC BY 2.0 attribution](docs/electrochemistry.md#published-orr-unit-check). Run `python -m unittest test_carbon_workflows.QCTests.test_published_pt_activity_normalization -v`. These experiments are independent of the synthetic supports shown above.
+
 ## Research modules
 
 | Module | Function |
@@ -83,6 +87,6 @@ python -m unittest test_first_principles -v
 
 ## Data and related work
 
-The repository contains source code, header-only [data templates](data/templates) and synthetic examples. Experimental measurements, derived experimental results, images and source identifiers are held outside the repository. Use a local directory under `data/` for private work.
+The repository contains source code, header-only [data templates](data/templates), synthetic examples and the two published ORR summaries above. Keep private experimental records, images and source identifiers outside version control. Use a local directory under `data/` for private work.
 
 The initial BET implementation comes from the earlier characterization prototype. Bayesian optimization and its electrocatalyst case studies live in the separate BO repository. [BET source snapshot](https://github.com/ANDYPENG09/bayesian-optimization-electrocatalyst/tree/7efe6cba4e482902c85d579c223d4c497a3deea9/research_tools/bet) · [Bayesian Optimization for Electrocatalyst R&D](https://github.com/ANDYPENG09/bayesian-optimization-electrocatalyst)

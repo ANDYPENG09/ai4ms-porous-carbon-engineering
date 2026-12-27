@@ -15,3 +15,7 @@ A compatible ZIP has these CSV files. File names and required column names are c
 | `sensitivity_models.csv` | `sample`, `selected_peak_count`, `num_peaks` |
 
 Codes are `PN` (pyridinic), `PY` (pyrrolic or defect), `G` (graphitic), and `OX` (oxidized). Labels are candidate binding-energy assignments. Surface at.% uses the elemental quantification from the instrument. The component shares use fitted N 1s peak area. Model checks flag changes in selected peak count or nominal fit parameters near a bound.
+
+Use one metadata record per sample ID and one `N1s` quantification per sample. All other tables must reference those IDs. Use each component code at most once per sample, with positive FWHM. The viewer highlights a mismatch between the selected peak count and the nominal components. A local archive carries no guarantee of experimental origin.
+
+From the repository root, run `node --test xps/test_viewer.cjs` to check the offline table parser, demo and sample labels. This test uses a minimal DOM and omits canvas drawing.

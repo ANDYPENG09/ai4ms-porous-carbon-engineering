@@ -34,4 +34,7 @@ def analyze(path):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("csv")
-    print(json.dumps(analyze(p.parse_args().csv),indent=2,allow_nan=False))
+    try:
+        print(json.dumps(analyze(p.parse_args().csv),indent=2,allow_nan=False))
+    except (OSError, RuntimeError, ValueError, KeyError) as error:
+        p.error(str(error))

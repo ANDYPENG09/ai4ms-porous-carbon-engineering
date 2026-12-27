@@ -12,7 +12,7 @@ def summarize(points, basis="dVdD"):
     """
     if basis not in {"dVdD", "dVdlog10D", "none"}:
         raise ValueError("Unsupported differential basis")
-    pts = sorted(points)
+    pts = sorted(points, key=lambda point: point[0])
     if len(pts) < 2 or any(not math.isfinite(p[0]) or p[0] <= 0 for p in pts):
         raise ValueError("Need at least two positive finite pore coordinates")
     if len({p[0] for p in pts}) != len(pts):
@@ -37,7 +37,7 @@ def summarize(points, basis="dVdD"):
     # not to the terminal cumulative value (which may include a first-bin mass).
     span = cum[-1] - cum[0] if total is not None else None
     delta = (integrated-span)/span*100 if integrated is not None and span and span>0 else None
-    if delta is not None and abs(delta)>5:
+    if (delta is not None and abs(delta)>5) or (span == 0 and integrated is not None and integrated > 0):
         flags.append("differential_cumulative_mismatch")
     # Bounds rather than invented values at unmeasured thresholds.
     bounds = {}
@@ -59,21 +59,30 @@ def summarize(points, basis="dVdD"):
 
 def analyze(path):
     groups = defaultdict(list)
+    identity = ("measurement_id","model","branch","geometry","coordinate_kind","differential_basis")
     with open(path, newline="", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            key = tuple(row[k].strip() for k in
-                        ("measurement_id","model","branch","geometry","coordinate_kind","differential_basis"))
+        rows = csv.DictReader(f)
+        fields = rows.fieldnames or []
+        required = {*identity, "pore_nm", "cumulative_cm3_g", "differential"}
+        if not required.issubset(fields) or len(set(fields)) != len(fields):
+            raise ValueError("Missing or duplicate PSD columns")
+        for row in rows:
+            if None in row or any(row[k] is None for k in required):
+                raise ValueError(f"Malformed PSD row at line {rows.line_num}")
+            key = tuple(row[k].strip() for k in identity)
             if any(not x for x in key):
                 raise ValueError("Missing PSD identity or method field")
             def optional(k):
                 v = row[k].strip()
                 return float(v) if v else None
             groups[key].append((float(row["pore_nm"]), optional("cumulative_cm3_g"), optional("differential")))
-    return [dict(zip(("measurement_id","model","branch","geometry","coordinate_kind","differential_basis"),key),
-                 **summarize(pts,key[-1])) for key,pts in sorted(groups.items())]
+    return [dict(zip(identity, key), **summarize(pts,key[-1])) for key,pts in sorted(groups.items())]
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("csv")
-    print(json.dumps(analyze(p.parse_args().csv),indent=2,allow_nan=False))
+    try:
+        print(json.dumps(analyze(p.parse_args().csv),indent=2,allow_nan=False))
+    except (OSError, ValueError, csv.Error) as error:
+        p.error(str(error))

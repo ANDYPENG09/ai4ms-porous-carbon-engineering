@@ -1,5 +1,8 @@
+import csv
+from pathlib import Path
+import tempfile
 import unittest
-from psd_analysis import summarize
+from psd_analysis import analyze, summarize
 from quality_control import compare_matched_steps, mapping_gate, specific_activity_mA_cm2
 from molecular_descriptors import describe
 
@@ -22,6 +25,25 @@ class PSDTests(unittest.TestCase):
         r=summarize([(1.,0.,2.),(10.,2.,2.)],"dVdlog10D")
         self.assertAlmostEqual(r["differential_grid_integral_cm3_g"],2.)
 
+    def test_zero_cumulative_increment(self):
+        flag = "differential_cumulative_mismatch"
+        for rate in (0., .1):
+            result = summarize([(1., .2, rate), (2., .2, rate)])
+            self.assertIsNone(result["integral_vs_span_pct"])
+            self.assertEqual(flag in result["flags"], rate > 0)
+
+    def test_duplicate_coordinate_with_blank_ordinate(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            summarize([(1., None, .2), (1., .1, .3)])
+
+    def test_psd_reader_rejects_duplicate_field(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"duplicate.csv"
+            source = Path(__file__).parent/"examples"/"synthetic_psd.csv"
+            path.write_text(source.read_text().replace("source_page", "pore_nm"))
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                analyze(path)
+
 
 class QCTests(unittest.TestCase):
     def test_exact_numeric_match_is_not_identity(self):
@@ -40,6 +62,16 @@ class QCTests(unittest.TestCase):
 
     def test_units(self):
         self.assertAlmostEqual(specific_activity_mA_cm2(.2,50),.4)
+
+    def test_published_pt_activity_normalization(self):
+        source = Path(__file__).parent/"examples"/"meier_2014_orr.csv"
+        with source.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            # Rounded means only. See docs/electrochemistry.md for the source and tolerance.
+            value = specific_activity_mA_cm2(float(row["ma_A_mg_Pt"]), float(row["ecsa_m2_g_Pt"]))
+            self.assertAlmostEqual(value, float(row["sa_mA_cm2_Pt"]), delta=.01)
 
 
 class DescriptorTests(unittest.TestCase):

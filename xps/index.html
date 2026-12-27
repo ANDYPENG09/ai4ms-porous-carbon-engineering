@@ -131,7 +131,17 @@ function demo() {
   return {label:"合成示例",samples,acidPair:null,initial:1};
 }
 
-function parseCSV(text) {
+const columns={
+  "sample_metadata.csv":["original_sample_number","sample_name","carbon_support","acid_treatment"],
+  "element_quantification.csv":["sample","element_region","instrument_at_pct"],
+  "nominal_components.csv":["sample","candidate_code","center_eV","FWHM_eV","N1s_area_pct","near_bound"],
+  "N1s_point_data.csv":["sample","binding_energy_calibrated_eV","measured_cps","in_fit","effective_background_cps",
+    "fit_cps","residual_cps",...codes.map(code=>code+"_net_cps")],
+  "sensitivity_models.csv":["sample","selected_peak_count","num_peaks"]
+};
+const required=Object.keys(columns);
+
+function parseCSV(text, name) {
   const rows=[];
   let row=[],cell="",quoted=false;
   text=text.replace(/^\uFEFF/,"");
@@ -150,6 +160,9 @@ function parseCSV(text) {
   if (quoted) throw Error("CSV 中有未闭合的引号。");
   if (row.length || cell) rows.push([...row,cell]);
   const header=rows.shift()??[];
+  if (new Set(header).size!==header.length || columns[name].some(k=>!header.includes(k))) {
+    throw Error(name+" 缺少必要列或列名重复。");
+  }
   if (!header.length || rows.some(r=>r.length!==header.length)) throw Error("CSV 列数不一致。");
   return rows.map(r=>Object.fromEntries(header.map((key,i)=>[key,r[i]])));
 }
@@ -197,7 +210,7 @@ async function readZip(file,required) {
       if (length!==size) throw Error("ZIP 解压不完整。");
     }
     if (body.length!==size) throw Error("ZIP 数据文件长度不符。");
-    result.set(name,parseCSV(decoder.decode(body)));
+    result.set(name,parseCSV(decoder.decode(body),name));
   }
   if (required.some(name=>!result.has(name))) throw Error("复核包缺少样品表、元素定量、分峰表、谱点表或模型检查表。");
   return result;
@@ -216,26 +229,33 @@ function fromCSV(tables) {
   const seen=new Set();
   const samples=b("sample_metadata").map(r=>{
     const id=r.original_sample_number;
-    if(!id || seen.has(id) || !r.sample_name || !pt[id] || !q[id] || !check[id]) throw Error("样品编号无法与谱点或定量表对应。");
+    if(!id.trim() || seen.has(id) || !r.sample_name.trim() || !pt[id] || !q[id] || !check[id]) throw Error("样品编号无法与谱点或定量表对应。");
     seen.add(id);
-    const n=num(q[id].find(r=>r.element_region==="N1s")?.instrument_at_pct);
+    const nitrogen=q[id].filter(r=>r.element_region==="N1s");
+    if(nitrogen.length!==1) throw Error("每个样品需要一条 N1s 元素定量记录。");
+    const n=num(nitrogen[0].instrument_at_pct);
     const peaks=(p[id]??[]).map(k=>({code:k.candidate_code,center:num(k.center_eV),width:num(k.FWHM_eV),share:num(k.N1s_area_pct),bound:yes(k.near_bound)}));
     const points=pt[id].map(s=>({e:num(s.binding_energy_calibrated_eV),raw:num(s.measured_cps),
       inFit:yes(s.in_fit),bg:num(s.effective_background_cps),fit:num(s.fit_cps),res:num(s.residual_cps),
       c:Object.fromEntries(codes.map(code=>[code,num(s[code+"_net_cps"])]))
     })).sort((a,b)=>a.e-b.e);
     const counts=[...new Set(check[id].filter(s=>yes(s.selected_peak_count)).map(s=>num(s.num_peaks)))].sort((a,b)=>a-b);
-    if (n===null || n<0 || n>100 || !counts.length || counts.includes(null) || points.length<3 || !points.some(u=>u.inFit) ||
+    if (n===null || n<0 || n>100 || !counts.length || counts.some(k=>!Number.isInteger(k)||k<0) ||
+      points.length<3 || !points.some(u=>u.inFit) ||
       points.some((s,j)=>s.e===null||s.raw===null||(j>0&&s.e<=points[j-1].e)||
         (s.inFit&&[s.bg,s.fit,s.res,...peaks.map(p=>s.c[p.code])].some(q=>q===null))) ||
-      peaks.some(p=>!codes.includes(p.code)||p.center===null||p.width===null||p.share===null||p.share<0) ||
+      new Set(peaks.map(p=>p.code)).size!==peaks.length ||
+      peaks.some(p=>!codes.includes(p.code)||p.center===null||!(p.width>0)||p.share===null||p.share<0||p.share>100) ||
       (peaks.length&&Math.abs(peaks.reduce((a,p)=>a+p.share,0)-100)>.15)) throw Error("谱点、分峰参数或面积和无效。");
     return {id,name:r.sample_name,n,peaks,points,counts,acid:r.acid_treatment,support:r.carbon_support};
   });
   if (!samples.length) throw Error("复核包没有样品。");
-  const acid=samples.find(s=>s.acid&&s.name.endsWith("-Acid"));
-  const base=acid&&samples.find(s=>s.name===acid.name.slice(0,-5)&&s.support===acid.support);
-  return {label:"实测 · 本地",samples,acidPair:base?[base.id,acid.id]:null,initial:0};
+  if ([q,p,pt,check].some(group=>Object.keys(group).some(id=>!seen.has(id)))) {
+    throw Error("复核包有未登记的样品编号。");
+  }
+  const acid=samples.find(s=>s.acid&&s.support&&s.name.endsWith("-Acid"));
+  const bases=acid&&samples.filter(s=>s.name===acid.name.slice(0,-5)&&s.support===acid.support);
+  return {label:"本地导入",samples,acidPair:bases?.length===1?[bases[0].id,acid.id]:null,initial:0};
 }
 
 const $=id=>document.getElementById(id);
@@ -284,14 +304,14 @@ function render() {
   $("comparison").textContent="";
   if(data.acidPair) {
     const [base,acid]=data.acidPair.map(id=>data.samples.find(s=>s.id===id));
-    $("comparison").textContent="同名 XC72 配方酸处理前后 · "+fmt(base.n,2)+" → "+fmt(acid.n,2)+" at.%";
+    $("comparison").textContent=base.support+" · "+base.name+" / "+acid.name+" · "+fmt(base.n,2)+" / "+fmt(acid.n,2)+" at.%";
   }
   if(data.label==="合成示例") $("comparison").textContent="D0 为合成对照，条形长度按本组最大值缩放。";
   $("sample-meta").textContent=[sample.name,sample.support,sample.acid].filter(Boolean).join(" · ");
   $("peaks").replaceChildren();
   $("composition").replaceChildren();
   $("legend").replaceChildren();
-  const entries=[["实测点","#536874",true],["总拟合","#087b68"],["拟合背景","#71817f"]];
+  const entries=[[data.label==="合成示例"?"合成点":"输入谱点","#536874",true],["总拟合","#087b68"],["拟合背景","#71817f"]];
   for(const p of sample.peaks) {
     const [label,color]=states[p.code];
     entries.push([label,color]);
@@ -311,12 +331,13 @@ function render() {
     $("legend").append(item);
   }
   const note=$("fit-note");
+  const review=sample.counts.length!==1||sample.counts[0]!==sample.peaks.length||sample.peaks.some(p=>p.bound);
   if(!sample.peaks.length) note.textContent="当前数据包没有可报告的分峰组分。";
-  else if(sample.counts.length>1||sample.peaks.some(p=>p.bound)) {
+  else if(review) {
     const range=sample.counts.length>1?sample.counts[0]+"–"+sample.counts.at(-1):String(sample.counts[0]);
-    note.textContent="模型检查选出 "+range+" 个组分。表中为名义模型，比例随设定变化。";
+    note.textContent="模型检查选出 "+range+" 个组分。请核对表中的名义模型及参数边界。";
   } else note.textContent="模型检查支持 "+sample.peaks.length+" 个组分。物种归属依据结合能窗口。";
-  note.className=sample.counts.length>1||sample.peaks.some(p=>p.bound)?"note":"muted";
+  note.className=review?"note":"muted";
   draw();
 }
 function draw() {
@@ -374,7 +395,6 @@ function draw() {
   label("结合能 / eV", (x0+x1)/2,height-4,"center");
 }
 
-const required=["sample_metadata.csv","element_quantification.csv","nominal_components.csv","N1s_point_data.csv","sensitivity_models.csv"];
 const reset=$("reset");
 reset.addEventListener("click",()=>{
   if(privateData&&data.label==="合成示例"){

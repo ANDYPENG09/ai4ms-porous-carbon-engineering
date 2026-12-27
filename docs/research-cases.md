@@ -1,6 +1,6 @@
 # Three complementary research workstreams
 
-The code is intended for internal research with external datasets. Only synthetic examples and schemas are public. No experimental observations, original sample IDs, matched-report identifiers or confidential conditions are included.
+The code supports external datasets. Examples include synthetic inputs and a [published ORR unit check](electrochemistry.md#published-orr-unit-check). Private observations, sample IDs, matched-report identifiers and confidential conditions are excluded.
 
 | Workstream | Research question | Evidence required |
 | --- | --- | --- |

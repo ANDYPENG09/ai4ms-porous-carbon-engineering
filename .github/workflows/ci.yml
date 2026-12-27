@@ -28,3 +28,7 @@ jobs:
         run: python -m unittest discover -v
       - name: Run synthetic isotherm example
         run: python bet_analysis.py examples/synthetic_isotherm.csv
+      - name: Run synthetic PSD example
+        run: python psd_analysis.py examples/synthetic_psd.csv
+      - name: Check offline XPS reader and sample labels
+        run: node --test xps/test_viewer.cjs
